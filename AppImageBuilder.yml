@@ -40,13 +40,6 @@ AppDir:
     exec: usr/bin/env
     exec_args: "repomaid $@"
 
-  files:
-    exclude:
-      - usr/share/doc/*
-      - usr/share/man
-      - usr/share/lintian
-      - usr/lib/python3/dist-packages/shiboken6_generator
-
   # AppRun strips its environment for executables outside the bundle, so the
   # launcher uses a relative shebang resolved inside the runtime directory.
   after_runtime:
@@ -56,6 +49,47 @@ AppDir:
       cat > "$TARGET_APPDIR/usr/bin/repomaid" <<'EOF'
       #!./python3
       import sys
+      from pathlib import Path
+
+      APP_DIR = Path(__file__).resolve().parent.parent / "lib" / "repomaid" / "app"
+      BINDINGS_DIR = (
+          Path(__file__).resolve().parent.parent / "lib" / "python3" / "dist-packages"
+      )
+
+
+      def load_pyside6():
+          import PySide6
+          from PySide6 import QtCore, QtGui, QtSvg, QtWidgets  # noqa: F401
+
+          version = tuple(int(part) for part in PySide6.__version__.split(".")[:2])
+          if version < (6, 8):
+              raise ImportError(f"PySide6 {PySide6.__version__} is older than 6.8")
+
+
+      def clear_pyside6_modules():
+          for name in list(sys.modules):
+              if name.split(".", 1)[0] in {"PySide6", "shiboken6"}:
+                  del sys.modules[name]
+
+
+      sys.path.insert(0, str(APP_DIR))
+      try:
+          load_pyside6()
+      except Exception as system_error:
+          clear_pyside6_modules()
+          sys.path.insert(0, str(BINDINGS_DIR))
+          try:
+              load_pyside6()
+          except Exception as bundled_error:
+              print(
+                  "error: Repo Maid could not load PySide6 with the system Qt 6 installation.\n"
+                  f"system PySide6: {system_error}\n"
+                  f"bundled PySide6: {bundled_error}\n"
+                  "Install PySide6 for your system Python (for example python3-pyside6), "
+                  "or install a Qt 6 installation compatible with the bundled PySide6 bindings.",
+                  file=sys.stderr,
+              )
+              raise SystemExit(1)
 
       from repomaid.app import main
 
@@ -67,9 +101,7 @@ AppDir:
   runtime:
     env:
       PYTHONDONTWRITEBYTECODE: "1"
-      PYTHONPATH: "${APPDIR}/usr/lib/repomaid/app:${APPDIR}/usr/lib/python3/dist-packages"
       PYTHONSAFEPATH: "1"
-      QT_PLUGIN_PATH: "${APPDIR}/usr/lib/x86_64-linux-gnu/qt6/plugins:${APPDIR}/usr/lib/aarch64-linux-gnu/qt6/plugins"
       # Use the host glibc instead of AppRun's bundled glibc runtime.
       APPDIR_LIBC_VERSION: "0.0"
 

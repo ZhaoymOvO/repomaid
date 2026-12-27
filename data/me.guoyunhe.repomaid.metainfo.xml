@@ -95,7 +95,7 @@
   <releases>
     <release version="0.7.0" date="2026-12-27">
       <description>
-        <p>AppImage packages PySide6/Qt 6 with appimage-builder and only needs system Python.</p>
+        <p>AppImage bundles PySide6 bindings and uses system Python, Qt 6 and PySide6 when available.</p>
       </description>
     </release>
     <release version="0.6.0" date="2026-12-26">

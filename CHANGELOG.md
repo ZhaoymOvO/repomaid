@@ -11,13 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- AppImage packaging now uses appimage-builder and the distribution `python3-pyside6` packages
-  to bundle PySide6/Qt 6, so the target system only needs Python 3.11 or newer.
+- AppImage packaging now uses appimage-builder and the distribution `python3-pyside6` bindings
+  (without Qt libraries), so it uses system Python 3.11 or newer, system Qt 6, and system PySide6
+  when available.
 
 ### Fixed
 
-- Linux AppImage builds now exclude Python and system libraries from the bundle and launch with
-  the host Python and glibc.
+- Linux AppImage builds no longer bundle Python, Qt or system libraries and launch with the host
+  Python and glibc.
 
 ## [0.6.0] - 2026-12-26
 

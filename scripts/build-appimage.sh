@@ -37,7 +37,7 @@ VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml | head -n1)"
 [ -n "$VERSION" ] || die "cannot determine version from pyproject.toml"
 
 missing=()
-for cmd in appimage-builder apt-get dpkg-deb fakeroot mksquashfs patchelf python3; do
+for cmd in appimage-builder apt-cache apt-get dpkg-deb fakeroot mksquashfs patchelf python3; do
   need_cmd "$cmd" || missing+=("$cmd")
 done
 if [ "${#missing[@]}" -gt 0 ]; then

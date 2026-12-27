@@ -87,11 +87,14 @@ make appimage
 
 The build script writes `dist/me.guoyunhe.repomaid-<version>-linux-<arch>.AppImage`. The build
 uses [appimage-builder](https://appimage-builder.readthedocs.io/) and the
-[`AppImageBuilder.yml`](AppImageBuilder.yml) recipe to bundle PySide6 and Qt 6 from the Ubuntu
-`python3-pyside6.*` packages. The AppImage runs with the system `python3` (3.11 or newer) and does
-not require PySide6 to be installed on the target system. Install the build tools first (on Ubuntu
-26.04: `appstream`, `binutils`, `ca-certificates`, `fakeroot`, `gettext`, `gtk-update-icon-cache`,
-`libglib2.0-bin`, `make`, `patchelf`, `python3-pip`, `squashfs-tools`, and
+[`AppImageBuilder.yml`](AppImageBuilder.yml) recipe to bundle PySide6 Python bindings (not Qt
+libraries) from the Ubuntu `python3-pyside6.*` packages. The AppImage runs with the system
+`python3` (3.11 or newer) and system Qt 6. It uses system PySide6 when available, otherwise the
+bundled PySide6 6.10 bindings require a compatible system Qt 6 (for example Ubuntu 26.04). Install
+the build tools and Qt 6 runtime packages for the smoke test first (on Ubuntu 26.04: `appstream`,
+`binutils`, `ca-certificates`, `fakeroot`, `gettext`, `gtk-update-icon-cache`, `libglib2.0-bin`,
+`libqt6core6t64`, `libqt6gui6`, `libqt6svg6`, `libqt6widgets6`, `make`, `patchelf`, `python3-pip`,
+`qt6-qpa-plugins`, `qt6-svg-plugins`, `squashfs-tools`, and
 `python3 -m pip install appimage-builder==1.1.0`). Set `SKIP_SMOKE_TEST=1` to skip the headless
 version check of the finished AppImage.
 
@@ -149,7 +152,7 @@ Makefile                               Update .po catalogs, compile .mo files, b
 .github/workflows/release.yml          Build AppImage, Windows executable and macOS DMG on release
 scripts/
   build-appimage.sh                    Build an AppImage with appimage-builder using distro PySide6 packages
-  deploy-appimage-apt.py               Deploy Ubuntu PySide6/Qt packages into the AppImage AppDir
+  deploy-appimage-apt.py               Deploy PySide6 bindings into the AppImage AppDir
   build-macos.py                       Build a macOS app bundle and DMG with PyInstaller
   build-windows.ps1                    Build a standalone Windows executable with Nuitka
   fetch-breeze-assets.py               Fetch KDE Breeze icons for Windows and macOS
