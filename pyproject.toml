@@ -52,6 +52,7 @@ include = [
   "/hatch_build.py",
   "/po",
   "/repomaid",
+  "/scripts",
   "/tests",
   "/LICENSE",
   "/README.md",

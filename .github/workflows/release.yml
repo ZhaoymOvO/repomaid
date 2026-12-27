@@ -49,10 +49,12 @@ jobs:
             fakeroot \
             file \
             gettext \
+            gtk-update-icon-cache \
             libdbus-1-3 \
             libegl1 \
             libfontconfig1 \
             libgl1 \
+            libglib2.0-bin \
             libx11-xcb1 \
             libxcb-cursor0 \
             libxcb-icccm4 \

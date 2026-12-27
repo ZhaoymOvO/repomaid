@@ -29,6 +29,7 @@ script:
   - cp "$SOURCE_DIR/data/me.guoyunhe.repomaid.desktop" "$TARGET_APPDIR/usr/share/applications/"
   - cp "$SOURCE_DIR/data/me.guoyunhe.repomaid.metainfo.xml" "$TARGET_APPDIR/usr/share/metainfo/"
   - cp "$SOURCE_DIR/data/me.guoyunhe.repomaid.svg" "$TARGET_APPDIR/usr/share/icons/hicolor/scalable/apps/"
+  - python3 "$SOURCE_DIR/scripts/deploy-appimage-apt.py" "$TARGET_APPDIR" "{{ APT_ARCH }}"
 
 AppDir:
   app_info:
@@ -37,29 +38,31 @@ AppDir:
     icon: me.guoyunhe.repomaid
     version: "{{ REPOMAID_VERSION }}"
     exec: usr/bin/env
-    exec_args: "python3 -m repomaid $@"
-
-  apt:
-    arch: "{{ APT_ARCH }}"
-    allow_unauthenticated: true
-    sources:
-      - sourceline: "deb [arch={{ APT_ARCH }} trusted=yes] https://archive.ubuntu.com/ubuntu/ resolute main restricted universe multiverse"
-    include:
-      - python3-pyside6.qtcore
-      - python3-pyside6.qtgui
-      - python3-pyside6.qtsvg
-      - python3-pyside6.qtwidgets
-      - qt6-qpa-plugins
-      - qt6-svg-plugins
-    exclude:
-      - python3*
-      - libpython3*
+    exec_args: "repomaid $@"
 
   files:
     exclude:
       - usr/share/doc/*
       - usr/share/man
       - usr/share/lintian
+      - usr/lib/python3/dist-packages/shiboken6_generator
+
+  # AppRun strips its environment for executables outside the bundle, so the
+  # launcher uses a relative shebang resolved inside the runtime directory.
+  after_runtime:
+    - mkdir -p "$TARGET_APPDIR/runtime/default"
+    - ln -sfn /usr/bin/python3 "$TARGET_APPDIR/runtime/default/python3"
+    - |
+      cat > "$TARGET_APPDIR/usr/bin/repomaid" <<'EOF'
+      #!./python3
+      import sys
+
+      from repomaid.app import main
+
+      if __name__ == "__main__":
+          raise SystemExit(main())
+      EOF
+      chmod +x "$TARGET_APPDIR/usr/bin/repomaid"
 
   runtime:
     env:
@@ -67,6 +70,8 @@ AppDir:
       PYTHONPATH: "${APPDIR}/usr/lib/repomaid/app:${APPDIR}/usr/lib/python3/dist-packages"
       PYTHONSAFEPATH: "1"
       QT_PLUGIN_PATH: "${APPDIR}/usr/lib/x86_64-linux-gnu/qt6/plugins:${APPDIR}/usr/lib/aarch64-linux-gnu/qt6/plugins"
+      # Use the host glibc instead of AppRun's bundled glibc runtime.
+      APPDIR_LIBC_VERSION: "0.0"
 
 AppImage:
   arch: "{{ APPIMAGE_ARCH }}"

@@ -90,9 +90,10 @@ uses [appimage-builder](https://appimage-builder.readthedocs.io/) and the
 [`AppImageBuilder.yml`](AppImageBuilder.yml) recipe to bundle PySide6 and Qt 6 from the Ubuntu
 `python3-pyside6.*` packages. The AppImage runs with the system `python3` (3.11 or newer) and does
 not require PySide6 to be installed on the target system. Install the build tools first (on Ubuntu
-26.04: `appstream`, `fakeroot`, `gettext`, `make`, `patchelf`, `python3-pip`, `squashfs-tools`,
-and `python3 -m pip install appimage-builder==1.1.0`). Set `SKIP_SMOKE_TEST=1` to skip the
-headless version check of the finished AppImage.
+26.04: `appstream`, `binutils`, `ca-certificates`, `fakeroot`, `gettext`, `gtk-update-icon-cache`,
+`libglib2.0-bin`, `make`, `patchelf`, `python3-pip`, `squashfs-tools`, and
+`python3 -m pip install appimage-builder==1.1.0`). Set `SKIP_SMOKE_TEST=1` to skip the headless
+version check of the finished AppImage.
 
 To build a macOS application bundle and DMG (on macOS):
 
@@ -148,6 +149,7 @@ Makefile                               Update .po catalogs, compile .mo files, b
 .github/workflows/release.yml          Build AppImage, Windows executable and macOS DMG on release
 scripts/
   build-appimage.sh                    Build an AppImage with appimage-builder using distro PySide6 packages
+  deploy-appimage-apt.py               Deploy Ubuntu PySide6/Qt packages into the AppImage AppDir
   build-macos.py                       Build a macOS app bundle and DMG with PyInstaller
   build-windows.ps1                    Build a standalone Windows executable with Nuitka
   fetch-breeze-assets.py               Fetch KDE Breeze icons for Windows and macOS
